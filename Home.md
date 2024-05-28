@@ -1,0 +1,143 @@
+# ADAC_Parser
+[ADAC](https://www.adac.de/) (Allgemeiner Deutscher Automobil-Club) is a German automobile club, which, among other things, is known for its independent crash test program for children's car seats.
+
+![Без имени-1](https://github.com/StefKot/ADAC_Parser/assets/96449266/ae66f67c-0067-41d8-a5b8-126789428fbe)
+
+Here are the key points about the ADAC program:
+* **Strict Criteria**: ADAC uses the world's strictest standards for testing child car seats. They simulate various accident scenarios, including frontal and side collisions, to assess the strength and protection of the seat.
+* **Comprehensive approach**: ADAC is not limited to crash tests only. They also evaluate usability, ergonomics, ease of installation and other important factors.
+* **Publicly available results**: All test results are published on the ADAC website, and include detailed reports on each tested chair, describing its strengths and weaknesses.
+* **Influential opinion**: Due to its reputation, ADAC has a significant impact on the child car seat market, encouraging manufacturers to improve the safety of their products.
+The ADAC program is an important resource for parents to help them make the right choice and ensure maximum safety for their children on the road.
+
+Additionally:
+* **Not only crash tests**: ADAC also provides information about traffic rules, insurance, roadside assistance and more.
+* **International recognition**: ADAC test results are used all over the world.
+
+## Installing the required library:
+    Windows:
+        pip install scrapy
+    Linux:
+        sudo apt install scrapy
+        
+##  Usage:
+    scrapy crawl adac
+
+##  Test
+``` shell
+scrapy shell
+fetch('link')
+response.css('main > div > h3 > div > div::text').get()
+response.xpath("//title/text()").get()
+```
+###  Available Shortcuts
+* ``shelp()`` - print a help with the list of available objects and shortcuts
+
+* ``fetch(url[, redirect=True])`` - fetch a new response from the given URL and update all related objects accordingly. You can optionally ask for HTTP 3xx redirections to not be followed by passing ``redirect=False``
+
+* ``fetch(request)`` - fetch a new response from the given request and update all related objects accordingly.
+
+* ``view(response)`` - open the given response in your local web browser, for inspection. This will add a [<base> tag](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base) to the response body in order for external links (such as images and style sheets) to display properly. Note, however, that this will create a temporary file in your computer, which won’t be removed automatically.
+
+##  Settings
+The `LOG_LEVEL` variable controls the amount of information that is displayed during the execution of a program.  
+There are several logging options:
+``` python
+logging.CRITICAL - for critical errors (highest severity)
+logging.ERROR - for regular errors
+logging.WARNING - for warning messages
+logging.INFO - for informational messages
+logging.DEBUG - for debugging messages (lowest severity)
+```
+
+Crawl responsibly by identifying yourself (and your website) on the user-agent:
+``` python
+USER_AGENT = "adac (+http://www.yourdomain.com)"
+```
+
+Configure maximum concurrent requests performed by Scrapy (default: 16):
+``` python 
+CONCURRENT_REQUESTS = 16
+```
+
+Enable and configure HTTP caching (disabled by default)  
+[More information](https://docs.scrapy.org/en/latest/topics/downloader-middleware.html#httpcache-middleware-settings) 
+``` python
+HTTPCACHE_ENABLED = True
+REDIRECT_ENABLED = False
+HTTPCACHE_EXPIRATION_SECS = 0
+HTTPCACHE_DIR = "httpcache"
+HTTPCACHE_IGNORE_HTTP_CODES = [301, 302]
+```
+
+Scrapy provides generating an “export file” with the scraped data to be consumed by other systems out of the box which allows you to generate feeds with the scraped items, using multiple serialization formats and storage backends.  
+When using the feed exports you define where to store the feed using one or multiple URIs (through the FEEDS setting).
+``` python
+FEED_FORMAT="json"
+FEED_URI="adac.json"
+```
+
+##  Description
+Used to parse the characteristics of child seats and collect this information into a json file:
+* `Name`
+* `ID`
+* `ADAC Rating`
+* `ADAC security`
+* `Reliability`
+* `Service`
+* `Convenience`
+* `Environmental friendliness`
+* `Permissible weight of the child`
+* `Permissible height of the child`
+* `ADAC Age Group`
+
+## Code
+### config.py
+``` python
+path = "/upload/"
+full_path = os.path.join(path, "adac.json")
+
+### parser.py
+This function converts a numerical score from the ADAC website into a word. As an argument, a number is passed to the ``number_to_word`` function, which translates it into a word. 
+``` python
+def number_to_word(number):
+    if 0.6 <= number <= 1.5:
+        return "Отлично"
+    if 1.6 <= number <= 2.5:
+        return "Хорошо"
+    if 2.6 <= number <= 3.5:
+        return "Нормально"
+    if 3.6 <= number <= 4.5:
+        return "Плохо"
+    if 4.6 <= number <= 5.5:
+        return "Очень плохо"
+```
+
+This function translates German words into Russian. ``scrapped_info = { ... }`` - A dictionary is created that stores pairs of German words and their Russian translations. This dictionary contains all the pairs of words that the function needs to translate.  
+
+``scraped_info.get(word, word)``: 
+* ``get(word, word)`` is a dictionary method that tries to find the word key in the dictionary. 
+* If the key is found, it returns the corresponding value (Russian translation). 
+* If the key is not found, word itself is returned (not translated). 
+
+``` python
+def translate(word):
+    scraped_info = {
+        'Zugelassenes Gewicht des Kindes': 'Допустимый вес ребенка',
+        'k.A.': 'Нет информации',
+        'Baby': 'Младенец',
+        'Kleinkind': 'Малыш',
+        'Kind': 'Ребенок',
+        'Baby und Kleinkind': 'Младенец и малыш',
+        'Kleinkind und Kind': 'Малыш и ребенок',
+        'Baby, Kleinkind, Kind': 'Младенец, малыш, ребенок',
+        'Zugelassene Größe des Kindes': 'Допустимый рост ребенка',
+        'ADAC Alterklasse': 'Возрастная группа ADAC',
+        'Testergebnis': 'ADAC безопасность',
+        'Sicherheit': 'Надежность',
+        'Bedienung': 'Обслуживание',
+        'Ergonomie': 'Удобство',
+        'Schadstoffe': 'Экологичность',
+    }
+    return scraped_info.get(word, word)
+```

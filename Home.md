@@ -93,11 +93,18 @@ Used to parse the characteristics of child seats and collect this information in
 
 ## Code
 ### config.py
+Создания полного пути к файлу ``adac.json``. 
+* ``path = "/upload/"``: This line represents the path to the directory (folder) where the file will be located.
+* ``os.path.join()``, is designed to concatenate (combine) parts of the path in accordance with the rules of the operating system.
+  * ``path`` - this is the first argument of the function, it points to the initial folder.
+  * ``"adac.json"`` - this is the second argument of the function, it points to the file name.
 ``` python
 path = "/upload/"
 full_path = os.path.join(path, "adac.json")
+```
 
 ### parser.py
+#### ``number_to_word()``
 This function converts a numerical score from the ADAC website into a word. As an argument, a number is passed to the ``number_to_word`` function, which translates it into a word. 
 ``` python
 def number_to_word(number):
@@ -113,6 +120,7 @@ def number_to_word(number):
         return "Очень плохо"
 ```
 
+#### ``translate()``
 This function translates German words into Russian. ``scrapped_info = { ... }`` - A dictionary is created that stores pairs of German words and their Russian translations. This dictionary contains all the pairs of words that the function needs to translate.  
 
 ``scraped_info.get(word, word)``: 

@@ -149,3 +149,87 @@ def translate(word):
     }
     return scraped_info.get(word, word)
 ```
+
+#### ``class ADACSpider()``
+1. Defining a class named ``ADACSpide`` that inherits from ``scrapy.Spider`` class, making it a Scrapy-compatible spider.
+2. Spider Attributes:
+  > 1. ``name``: This attribute sets the name of the spider, which is used to identify it within scraping project.
+  > 1. ``allowed_domains``: This attribute specifies the domain(s) that the spider is permitted to crawl. In this case, it's restricted to ``adac.de``.
+  > 1. ``start_urls``: This list contains the starting ``URLs`` from which the spider will begin its crawl. It includes the link to the ADAC car seat test page.
+3. ``custom_settings``: This dictionary allows you to override default Scrapy settings specific to this spider.
+  > 1. ``FEED_URI``: This setting defines the output file path where the scraped data will be saved. It uses the ``config.full_path`` variable, which should be defined elsewhere in project, likely within a configuration file.
+  > 1. ``FEED_FORMAT``: This setting specifies the format of the output data, which is set to json in this case.
+
+``` python
+class ADACSpider(scrapy.Spider):
+    name = "adac"
+    allowed_domains = ["adac.de"]
+    start_urls = [
+        "https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/kindersitze/kindersitztest/",
+    ]
+    
+    custom_settings = {
+        'FEED_URI': config.full_path,
+        'FEED_FORMAT': 'json',
+    }
+```
+##### ``__init__()``
+* ``Inheritance (super())``:
+  * ``__init__`` method of the parent class (which is ``scrapy.Spider`` in this case).
+  * It ensures that any initialization logic from the parent class is executed before custom initialization logic.
+  * ``*args`` and ``**kwargs`` are used to pass any positional or keyword arguments received by the spider's constructor to the parent class's constructor.
+* File Deletion:
+  * This section checks if a file exists at the path specified by ``config.full_path``.
+  * If the file exists, it's deleted using ``os.remove(config.full_path)``.
+  * ``os.path`` is a Python module providing functions for interacting with the operating system's file system.
+
+``` python
+def __init__(self, *args, **kwargs):
+        super(ADACSpider, self).__init__(*args, **kwargs)
+        if os.path.exists(config.full_path):
+            os.remove(config.full_path)
+```
+
+##### ``parse_product()``
+
+``` python
+def parse_product(self, response):
+        info = response.css('body > div > div > script::text').get()
+        start = info.find("-id-") + 4
+        ID = info[start:start+3]
+        data = {
+            "Кресло": response.css("h1::text").get(),
+            "ID": ID,
+        }
+        
+        divs = response.css("main > div")
+        for div in divs:
+            if "ADAC Urteil" in div.get():
+                adac_rating = div.css("h3 div::text").get()   
+                if adac_rating is None:
+                    adac_rating = response.css("main > div > h3 > div > div::text").get()
+                if isinstance(adac_rating, tuple):
+                    adac_rating = ''.join(adac_rating)
+                adac_rating = float(adac_rating.replace(",", "."))  
+                data["ADAC Рейтинг"] = adac_rating
+                data[translate("Testergebnis")] = number_to_word(adac_rating)
+
+                for button in div.css("button"):
+                    key = translate(button.css("p::text").get())
+                    if key != 'Verarbeitung und Reinigung':
+                        n = float(button.css("dd p::text").get().replace(',', '.'))
+                        data[key] = number_to_word(n)
+
+            if "Allgemeine Daten" in div.get():
+                child_weight = response.css('main > div.sc-eCYdKt.cOUdGC.sc-jSMdHm.sc-jCPYrn.eIeQCA.jpfxCx > div > table > tbody > tr:nth-child(2) > td:nth-child(2)::text').get()
+                data[translate("Zugelassenes Gewicht des Kindes")] = translate(child_weight.replace(' bis ', '-').replace('bis ', 'до ').replace('kg', 'кг'))
+                
+                child_height = response.css('main > div.sc-eCYdKt.cOUdGC.sc-jSMdHm.sc-jCPYrn.eIeQCA.jpfxCx > div > table > tbody > tr:nth-child(3) > td:nth-child(2)::text').get()
+                data[translate("Zugelassene Größe des Kindes")] = translate(child_height.replace(' cm bis ', '-').replace('cm', 'см'))                  
+                
+                child_age_group = response.css('main > div.sc-eCYdKt.cOUdGC.sc-jSMdHm.sc-jCPYrn.eIeQCA.jpfxCx > div > table > tbody > tr:nth-child(4) > td:nth-child(2)::text').get()
+                data[translate("ADAC Alterklasse")] = translate(child_age_group)
+
+
+        yield data
+```

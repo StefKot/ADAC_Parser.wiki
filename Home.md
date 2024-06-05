@@ -191,6 +191,26 @@ def __init__(self, *args, **kwargs):
 ```
 
 ##### ``parse_product()``
+1. Extracting Data from JavaScript:
+    * This code extracts a unique product ``ID`` from a JavaScript snippet embedded in the HTML.
+    * It searches for a specific string ``"-id-"`` in the JavaScript content, then extracts the three characters after it, assuming they represent the ``ID``.
+2. Extracting Basic Product Information:
+    * A dictionary named ``data`` is created to store the extracted data.
+    * It initializes the dictionary with:
+      * ``Кресло``: The car seat name, extracted from the ``<h1>`` tag.
+      * ``ID``: The product ID extracted earlier.
+3. Looping Through Sections:
+    * Iterating through all ``div`` elements within the main section of the page.
+    * The goal is to parse different sections of the page based on their content.
+4. Parsing ADAC Rating Section:
+    * Blocking processes the section containing the ``ADAC rating``.
+    * It extracts the rating, translates the values, and stores them in the data dictionary.
+5. Parsing General Data Section:
+    * Blocking handles the section with general car seat data, such as ``child weight``, ``height``, and ``age group``.
+    * It extracts these values, translates them, and stores them in the data dictionary.
+6. Yielding Extracted Data:
+    * Finally, the ``yield data`` statement returns the data dictionary containing all the extracted information to the ``Scrapy`` engine.
+
 
 ``` python
 def parse_product(self, response):
@@ -232,4 +252,21 @@ def parse_product(self, response):
 
 
         yield data
+```
+
+``` python
+def parse(self, response):
+        for row in response.css('tr'):
+            links = row.css("a")
+            if links:
+                url = links[0]
+                try:
+                    yield response.follow(url, callback=self.parse_product)
+                except Exception as e:
+                    print(f"Can't parse {url}")
+                    traceback.print_exc()
+
+        
+        for a in response.css('div[data-testid="pagination"] a'):
+            yield response.follow(a, callback=self.parse)
 ```

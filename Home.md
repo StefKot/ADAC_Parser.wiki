@@ -153,12 +153,12 @@ def translate(word):
 #### ``class ADACSpider()``
 1. Defining a class named ``ADACSpide`` that inherits from ``scrapy.Spider`` class, making it a Scrapy-compatible spider.
 2. Spider Attributes:
-  > 1. ``name``: This attribute sets the name of the spider, which is used to identify it within scraping project.
-  > 1. ``allowed_domains``: This attribute specifies the domain(s) that the spider is permitted to crawl. In this case, it's restricted to ``adac.de``.
-  > 1. ``start_urls``: This list contains the starting ``URLs`` from which the spider will begin its crawl. It includes the link to the ADAC car seat test page.
+    * ``name``: This attribute sets the name of the spider, which is used to identify it within scraping project.
+    * ``allowed_domains``: This attribute specifies the domain(s) that the spider is permitted to crawl. In this case, it's restricted to ``adac.de``.
+    * ``start_urls``: This list contains the starting ``URLs`` from which the spider will begin its crawl. It includes the link to the ADAC car seat test page.
 3. ``custom_settings``: This dictionary allows you to override default Scrapy settings specific to this spider.
-  > 1. ``FEED_URI``: This setting defines the output file path where the scraped data will be saved. It uses the ``config.full_path`` variable, which should be defined elsewhere in project, likely within a configuration file.
-  > 1. ``FEED_FORMAT``: This setting specifies the format of the output data, which is set to json in this case.
+    * ``FEED_URI``: This setting defines the output file path where the scraped data will be saved. It uses the ``config.full_path`` variable, which should be defined elsewhere in project, likely within a configuration file.
+    * ``FEED_FORMAT``: This setting specifies the format of the output data, which is set to json in this case.
 
 ``` python
 class ADACSpider(scrapy.Spider):

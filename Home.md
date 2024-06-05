@@ -254,6 +254,22 @@ def parse_product(self, response):
         yield data
 ```
 
+##### ``parse()``
+1. Extracting Product URLs:
+    * Iterating through each table ``row (tr)`` on the page, likely from a table listing car seats.
+    * It checks if each row contains a link (``a`` tag) using ``row.css("a")``.
+    * If a link is found, it extracts the ``URL`` from the first link in the row and assigns it to the url variable.
+2. Following URLs with ``response.follow()``:
+    * Blocking handles following the extracted ``URLs``.
+    * ``yield response.follow(url, callback=self.parse_product)`` uses the ``response.follow()`` method from ``Scrapy`` to create a new request to the extracted ``url``.
+    * The ``callback=self.parse_product`` argument specifies that the ``parse_product`` function (which was defined earlier) should be used to parse the content of the product page.
+    * It uses a ``try...except`` block to handle potential errors while following the URL. If an error occurs, it prints an error message and uses ``traceback.print_exc()`` to display a detailed traceback of the exception.
+3. Handling Pagination:
+    * Handling pagination.
+    * It looks for pagination links within a ``div`` element with the attribute ``data-testid="pagination"``.
+    * It then iterates through each pagination link and uses ``yield response.follow(a, callback=self.parse)`` to follow the link.
+    * The ``callback=self.parse`` argument tells ``Scrapy`` to call the parse function again on the new page, effectively continuing the crawling process through the pagination links.
+
 ``` python
 def parse(self, response):
         for row in response.css('tr'):

@@ -70,7 +70,7 @@ HTTPCACHE_DIR = "httpcache"
 HTTPCACHE_IGNORE_HTTP_CODES = [301, 302]
 ```
 
-Scrapy provides generating an “export file” with the scraped data to be consumed by other systems out of the box which allows you to generate feeds with the scraped items, using multiple serialization formats and storage backends.  
+``Scrapy`` provides generating an “export file” with the scraped data to be consumed by other systems out of the box which allows you to generate feeds with the scraped items, using multiple serialization formats and storage backends.  
 When using the feed exports you define where to store the feed using one or multiple URIs (through the FEEDS setting).
 ``` python
 FEED_FORMAT="json"
@@ -103,6 +103,8 @@ path = "/upload/"
 full_path = os.path.join(path, "adac.json")
 ```
 
+***
+
 ### parser.py
 #### ``number_to_word()``
 This function converts a numerical score from the ADAC website into a word. As an argument, a number is passed to the ``number_to_word`` function, which translates it into a word. 
@@ -119,6 +121,8 @@ def number_to_word(number):
     if 4.6 <= number <= 5.5:
         return "Очень плохо"
 ```
+
+***
 
 #### ``translate()``
 This function translates German words into Russian. ``scrapped_info = { ... }`` - A dictionary is created that stores pairs of German words and their Russian translations. This dictionary contains all the pairs of words that the function needs to translate.  
@@ -150,6 +154,8 @@ def translate(word):
     return scraped_info.get(word, word)
 ```
 
+***
+
 #### ``class ADACSpider()``
 1. Defining a class named ``ADACSpide`` that inherits from ``scrapy.Spider`` class, making it a Scrapy-compatible spider.
 2. Spider Attributes:
@@ -173,8 +179,11 @@ class ADACSpider(scrapy.Spider):
         'FEED_FORMAT': 'json',
     }
 ```
+
+***
+
 ##### ``__init__()``
-* ``Inheritance (super())``:
+* Inheritance (``super()``):
   * ``__init__`` method of the parent class (which is ``scrapy.Spider`` in this case).
   * It ensures that any initialization logic from the parent class is executed before custom initialization logic.
   * ``*args`` and ``**kwargs`` are used to pass any positional or keyword arguments received by the spider's constructor to the parent class's constructor.
@@ -189,6 +198,8 @@ def __init__(self, *args, **kwargs):
         if os.path.exists(config.full_path):
             os.remove(config.full_path)
 ```
+
+***
 
 ##### ``parse_product()``
 1. Extracting Data from JavaScript:
@@ -253,6 +264,8 @@ def parse_product(self, response):
 
         yield data
 ```
+
+***
 
 ##### ``parse()``
 1. Extracting Product URLs:

@@ -278,7 +278,6 @@ def parse_product(self, response):
     * The ``callback=self.parse_product`` argument specifies that the ``parse_product`` function (which was defined earlier) should be used to parse the content of the product page.
     * It uses a ``try...except`` block to handle potential errors while following the URL. If an error occurs, it prints an error message and uses ``traceback.print_exc()`` to display a detailed traceback of the exception.
 3. Handling Pagination:
-    * Handling pagination.
     * It looks for pagination links within a ``div`` element with the attribute ``data-testid="pagination"``.
     * It then iterates through each pagination link and uses ``yield response.follow(a, callback=self.parse)`` to follow the link.
     * The ``callback=self.parse`` argument tells ``Scrapy`` to call the parse function again on the new page, effectively continuing the crawling process through the pagination links.
